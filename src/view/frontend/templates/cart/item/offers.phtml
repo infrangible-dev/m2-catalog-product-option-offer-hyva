@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+use Infrangible\CatalogProductOptionOffer\Block\Cart\Item\Offers;
+use Magento\Framework\Escaper;
+
+/** @var Escaper $escaper */
+/** @var Offers $block */
+
+$itemId = $block->getItemId();
+$appliedOffers = $block->getAppliedOffers();
+$availableOffers = $block->getAvailableOffers();
+?>
+<div class="item-offers-wrapper">
+    <?php foreach ($appliedOffers as $offer): ?>
+        <div class="item-offer">
+            <div class="item-offer-name"><?= $escaper->escapeHtml($offer->getText('name')) ?></div>
+            <dl class="item-offer-options">
+                <?php foreach ($block->getSelectedOptionNames($offer) as $optionName): ?>
+                    <div>
+                        <dt><?= $escaper->escapeHtml($optionName['label']) ?>:</dt>
+                        <dd><?= /* @noEscape */ $escaper->escapeHtml($optionName['value'], ['span', 'a']) ?></dd>
+                    </div>
+                <?php endforeach; ?>
+            </dl>
+            <div class="item-offer-price">
+                <?= /* @noEscape */ $block->getFormattedPrice($offer, $block->getQty()) ?>
+            </div>
+        </div>
+    <?php endforeach; ?>
+    <div class="item-offers-actions">
+        <?= /* @noEscape */ $block->getData('action_html') ?>
+    </div>
+    <?php if ($availableOffers): ?>
+        <div class="product-option-offers">
+            <div class="product-option-offers-title"><?= $escaper->escapeHtml(__('Offers')) ?></div>
+            <?php foreach ($availableOffers as $offerId => $offer): ?>
+                <?php $elementId = sprintf('cart-%d-offer-%d', $itemId, $offerId); ?>
+                <div class="product-option-offer">
+                    <input type="checkbox"
+                           class="form-checkbox"
+                           name="<?= $escaper->escapeHtmlAttr(sprintf('cart[%d][offer][]', $itemId)) ?>"
+                           id="<?= $escaper->escapeHtmlAttr($elementId) ?>"
+                           value="<?= (int)$offerId ?>"
+                           data-offer-id="<?= (int)$offerId ?>">
+                    <label for="<?= $escaper->escapeHtmlAttr($elementId) ?>">
+                        <span><?= $escaper->escapeHtml($offer->getText('name')) ?></span>
+                        <span class="product-option-offer-price">
+                            + <?= /* @noEscape */ $block->getFormattedPrice($offer) ?>
+                        </span>
+                    </label>
+                    <div class="product-option-offer-details">
+                        <div><?= $escaper->escapeHtml($offer->getText('description')) ?></div>
+                        <ul>
+                            <?php foreach ($block->getOfferOptionNames($offer) as $optionName): ?>
+                                <li><?= $escaper->escapeHtml(implode(': ', array_filter($optionName))) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</div>
