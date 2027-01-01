@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+use Infrangible\CatalogProductOptionOffer\Block\Quote\Item\Bundle\Products\Offer;
+use Magento\Framework\Escaper;
+
+/** @var Escaper $escaper */
+/** @var Offer $block */
+
+$offers = $block->getOffers();
+?>
+<?php if ($offers): ?>
+    <div class="product-option-offers">
+        <div class="product-option-offers-title"><?= $escaper->escapeHtml(__('Offers')) ?></div>
+        <?php foreach ($offers as $offerId => $offer): ?>
+            <?php $elementId = 'offer_' . $offerId; ?>
+            <div class="product-option-offer">
+                <input type="checkbox"
+                       class="form-checkbox"
+                       name="<?= $escaper->escapeHtmlAttr('offer[]') ?>"
+                       id="<?= $escaper->escapeHtmlAttr($elementId) ?>"
+                       value="<?= (int)$offerId ?>"
+                       data-offer-id="<?= (int)$offerId ?>"
+                       <?= $block->isSelected($offer) ? 'checked' : '' ?>>
+                <label for="<?= $escaper->escapeHtmlAttr($elementId) ?>">
+                    <span><?= $escaper->escapeHtml($offer->getText('name')) ?></span>
+                    <span class="product-option-offer-price">
+                        + <?= /* @noEscape */ $block->getFormattedPrice($offer) ?>
+                    </span>
+                </label>
+                <div class="product-option-offer-details">
+                    <div><?= $escaper->escapeHtml($offer->getText('description')) ?></div>
+                    <ul>
+                        <?php foreach ($block->getOfferOptionNames($offer) as $optionName): ?>
+                            <li><?= $escaper->escapeHtml(implode(': ', array_filter($optionName))) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
